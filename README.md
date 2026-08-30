@@ -9,9 +9,9 @@ Package identity:
 
 - name: `uniprot-idmapping`
 - command: `taf-uniprot-idmapping`
-- TAFFISH version: `0.1.0-r1`
+- TAFFISH version: `0.1.0-r2`
 - kind: `tool`
-- container image: `ghcr.io/taffish/uniprot-idmapping:0.1.0-r1`
+- container image: `ghcr.io/taffish/uniprot-idmapping:0.1.0-r2`
 - implementation: TAFFISH first-party Python client
 - original TAFFISH client author: `ShishiYuan`
 - live service: `https://rest.uniprot.org`
@@ -66,6 +66,17 @@ taf-uniprot-idmapping --info fields
 taf-uniprot-idmapping --info databases
 ```
 
+## Backend Usage and Capability Matrix
+
+| Capability | Docker | Podman | Apptainer | Validation and boundary |
+| --- | --- | --- | --- | --- |
+| Live UniProt HTTPS jobs | `TAFFISH_CONTAINER_BACKEND=docker taf-uniprot-idmapping -i ids.txt -o out.csv` | `TAFFISH_CONTAINER_BACKEND=podman taf-uniprot-idmapping -i ids.txt -o out.csv` | `TAFFISH_CONTAINER_BACKEND=apptainer taf-uniprot-idmapping -i ids.txt -o out.csv` | The wrapper syntax is identical and the offline local-mock path is validated on all three backends. Real jobs require outbound HTTPS and are intentionally outside deterministic smoke. |
+| Current-directory input and output | Automatically exposed by the installed wrapper | Automatically exposed by the installed wrapper | Automatically exposed by the installed wrapper | Run from the directory holding inputs and requested outputs. No separate database/model/cache bind is required. |
+
+The app does not need backend-specific runtime arguments. If a site blocks the
+public service, use an approved UniProt-compatible mirror with `--base-url` or
+run the job in an environment where outbound HTTPS is allowed.
+
 The app preserves the old options:
 
 - `--info fields|databases`
@@ -95,6 +106,45 @@ When available, the client prints UniProt release metadata from response headers
 to stderr. For reproducible analyses, use `--metadata-output` and keep the JSON
 sidecar with the CSV result.
 
+## Resources, Databases, and Models
+
+The image contains two small, read-only interface snapshots used only by
+`--info`: 296 return-field rows and a grouped list of ID-mapping database names.
+They are not a local copy of UniProt data and are not used to answer mapping
+jobs. The r2 candidate preserves the r1 snapshot files byte-for-byte:
+
+- `uniprot_return_fields.csv` SHA-256:
+  `17a8d495679ba3c80d0a76ca0308c90eca011fc59c2d69af7cb71b73d3cd1ee5`
+- `uniprot_crossref_dbs.json` SHA-256:
+  `72c9073fd774e7a0c463d83fe578199857eda054074d5cbcd979ca32485aa6a7`
+
+The live service publishes the current valid mapping pairs and biological
+content. Remote query results go only to the requested output files, and no
+persistent cache is created. A shared resource helper or mount would therefore
+add no reusable local asset. Use `--info` as a packaged interface reference and
+treat live API validation as authoritative when a catalog entry has changed.
+
+- Personal resource path: N/A because there is no external local resource.
+- Site-wide resource path and administrator-once/read-only-user reuse: N/A for
+  the same reason.
+- Separate resource license: the packaged first-party catalog snapshots are
+  distributed with this Apache-2.0 app; live UniProt data and API use remain
+  subject to the UniProt service's terms and citation guidance.
+
+## Runtime Write Map
+
+| Path | Writer | Lifetime and backend contract |
+| --- | --- | --- |
+| User-selected `--output` CSV | Packaged client | Persistent result below the wrapper's current-directory bind on Docker, Podman, or Apptainer. |
+| User-selected `--metadata-output` JSON | Packaged client | Optional persistent provenance sidecar in the same user-controlled writable tree. |
+| `/tmp/taf-uniprot-*` | Offline smoke only | Disposable bytecode, logs, fixtures, and mock-server port files; removed by traps. Apptainer uses writable temporary storage rather than the SIF root. |
+| `/opt/uniprot-idmapping` | Nobody at runtime | Read-only client, catalog snapshots, tests, and source receipt. The final image contains no bytecode cache. |
+| `$HOME` or an external cache root | Nobody | The client creates no home state, database, model, or persistent response cache. |
+
+`--help`, `--version`, and both `--info` modes are offline. A mapping/query job
+contacts `--base-url` only because the user explicitly requested that job; the
+response is held in memory before the selected output files are written.
+
 ## Reproducibility Boundary
 
 TAFFISH fixes the client code, container environment, command interface, and
@@ -116,7 +166,9 @@ The default TAFFISH smoke is offline and deterministic. It checks:
 - command presence and version binding;
 - command help and legacy option names;
 - bundled field and database info;
-- Python syntax;
+- exact first-party client, mock-server, and interface-snapshot hashes;
+- Python syntax with bytecode redirected to a disposable cache;
+- absence of `__pycache__` and `.pyc` files in the installed image tree;
 - full ID Mapping REST flow against a local mock UniProt server;
 - stream and non-stream request paths;
 - CSV output and metadata JSON output.
@@ -132,9 +184,28 @@ Python standard library, reducing hidden dependencies and making the image
 smaller. The old `--stream False` / `--compressed False` style is supported
 with proper boolean parsing.
 
+The r2 container pins the multi-architecture Python 3.12 slim base identity,
+sets `PYTHONDONTWRITEBYTECODE=1`, performs explicit syntax compilation in a
+disposable `/tmp` cache, and ships no image-root bytecode cache. The
+first-party client and mock-server source files are byte-identical to r1; the
+repair changes packaging and validation rather than ID-mapping behavior.
+
 For `--task query`, custom fields are only sent when the target is `UniProtKB`
 or `UniProtKB-Swiss-Prot`. For other targets, UniProt generally returns the
 mapping records for that dataset and field selection is omitted.
+
+## Troubleshooting
+
+- A connection or timeout error usually means the live service, DNS, proxy, or
+  outbound HTTPS path is unavailable. Retry later, tune the timeout options, or
+  use an approved compatible `--base-url`.
+- An unwritable output error means the requested CSV or metadata parent
+  directory is not writable inside the selected backend. Run from a writable
+  directory and use paths below that working directory.
+- If a bundled `--info` name is rejected by the live API, check the current
+  UniProt mapping-field catalog; the bundled lists are fixed release snapshots.
+- Large live jobs may exceed service limits or time out. Remove duplicates and
+  split identifiers into smaller input files.
 
 ## Citation
 

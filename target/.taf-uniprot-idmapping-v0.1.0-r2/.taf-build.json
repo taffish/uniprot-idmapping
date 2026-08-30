@@ -1,0 +1,6 @@
+{
+  "artifact": "taf-uniprot-idmapping-v0.1.0-r2",
+  "schema": "taffish.build/v1",
+  "source_sha256": "5113632bfc51d5f0d2bd0509a9123a9bc39fd5deeb5b4f428b292e01191f13e0",
+  "wrapper_sha256": "0ba44f22da5a6accc8bf6170a3d98d19c7083bd06d0bacafd25cf61005188093"
+}

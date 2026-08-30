@@ -1,88 +1,78 @@
-taf-uniprot-idmapping 0.1.0-r1
+uniprot-idmapping 0.1.0-r2
 
-TAFFISH first-party client for UniProt ID Mapping REST API jobs.
-Original TAFFISH client author: ShishiYuan.
+Purpose:
+  Submit UniProt ID Mapping REST API jobs and save returned TSV records as CSV.
+  The client is fixed by TAFFISH; live UniProt data and API responses are not.
 
 Usage:
-  taf-uniprot-idmapping --input ids.txt --output out.csv [options]
+  taf-uniprot-idmapping -i ids.txt -o results.csv --from UniProtKB_AC-ID --to UniParc
   taf-uniprot-idmapping --info fields
   taf-uniprot-idmapping --info databases
   taf-uniprot-idmapping -- --help
-  taf-uniprot-idmapping uniprot-idmapping --version
+
+Common tasks:
+  Query selected UniProtKB fields:
+    taf-uniprot-idmapping -i ids.txt -o annotations.csv --task query \
+      --to UniProtKB --fields accession,id,gene_names,protein_name
+
+  Use a compatible mirror or test endpoint:
+    taf-uniprot-idmapping -i ids.txt -o results.csv \
+      --base-url https://mirror.example.org
+
+Required inputs:
+  -i, --input FILE
+      CSV or text input; the first column is read, normally one ID per line.
+  Run from the directory containing input files so the wrapper exposes that
+  working directory to the selected backend.
+
+Common options:
+  -o, --output FILE
+      Output CSV. Default: idmapping_results.csv.
+  --task mapping|query
+      mapping keeps the default mapping behavior; query honors --fields.
+  --from NAME, --to NAME
+      Source and target database names. Defaults: UniProtKB_AC-ID and UniParc.
+  --fields SPEC
+      default, a comma-separated list, or a one-column field file.
+  --stream True|False, --size N
+      Stream results or request paged results of size N.
+  --compressed True|False, --include-isoform True|False
+      Control API result compression and optional isoform results.
+  --metadata-output FILE
+      Save UniProt release/API metadata and failed IDs as JSON.
+  --poll-interval N, --max-wait N, --timeout N
+      Tune job polling, total wait, and HTTP request timeout.
+
+Key outputs:
+  CSV from -o/--output; columns depend on the target database and fields.
+  Optional JSON from --metadata-output with client and UniProt run metadata.
+
+Backend-specific use:
+  Live jobs require outbound HTTPS; no backend-specific mount or cache is used.
+  Docker:
+    TAFFISH_CONTAINER_BACKEND=docker taf-uniprot-idmapping -i ids.txt -o out.csv
+  Podman:
+    TAFFISH_CONTAINER_BACKEND=podman taf-uniprot-idmapping -i ids.txt -o out.csv
+  Apptainer:
+    TAFFISH_CONTAINER_BACKEND=apptainer taf-uniprot-idmapping -i ids.txt -o out.csv
+  All three backends are validated with the offline local mock. If site policy
+  blocks HTTPS, use an allowed compatible --base-url or run where HTTPS is allowed.
+
+Immediate notes:
+  --info fields and --info databases show fixed interface snapshots, not a
+  downloaded UniProt database. This app has no local database/model cache.
+  Live results can change; retain inputs, output CSV, metadata JSON, options,
+  and run date for an auditable analysis.
+  For very large jobs, split identifiers into smaller input files if the
+  service rejects or times out the request.
+
+More help:
+  taf-uniprot-idmapping -- --help
+  https://github.com/taffish/uniprot-idmapping
+  https://www.uniprot.org/help/id_mapping_prog
 
 Wrapper options:
-  -h, --help       Show this TAFFISH app help
-  -v, --version    Show TAFFISH package version
-  --compile        Print generated shell instead of running it
-  --               Pass following option-leading arguments to the default command
-
-Default upstream command:
-  uniprot-idmapping
-
-Common workflows:
-  Map UniProt accessions to UniParc:
-    taf-uniprot-idmapping \
-      --input ids.txt \
-      --output idmapping_results.csv \
-      --from UniProtKB_AC-ID \
-      --to UniParc
-
-  Query UniProtKB annotations:
-    taf-uniprot-idmapping \
-      --input ids.txt \
-      --output annotations.csv \
-      --task query \
-      --from UniProtKB_AC-ID \
-      --to UniProtKB \
-      --fields accession,id,gene_names,protein_name,organism_name
-
-Legacy-compatible options:
-  --info fields|databases
-      Print bundled UniProt return-field or ID-mapping database names.
-  -i, --input FILE
-      Input file. The first CSV column is read; normally use one ID per line.
-  -o, --output FILE
-      Output CSV file. Default: idmapping_results.csv.
-  --task mapping|query
-      mapping keeps the old default behavior. query honors --fields.
-  --from NAME
-      Source database. Default: UniProtKB_AC-ID.
-  --to NAME
-      Target database. Default: UniParc.
-  --fields SPEC
-      default, a comma-separated field list, or a one-column field file.
-      Custom fields are only sent for UniProtKB and UniProtKB-Swiss-Prot targets.
-  --stream True|False
-      Use the UniProt stream endpoint. Default: True.
-  --compressed True|False
-      Request gzip-compressed API results. Default: False.
-  --size N
-      Page or batch size when --stream False. Default: 500.
-
-Additional options:
-  --metadata-output FILE
-      Write UniProt release/API metadata and failed IDs to JSON.
-  --base-url URL
-      UniProt-compatible REST API base URL. Default: https://rest.uniprot.org.
-  --include-isoform True|False
-      Request isoform results when supported. Default: False.
-  --poll-interval N, --max-wait N, --timeout N
-      Tune asynchronous job polling and HTTP request timeouts.
-
-Command mode:
-  taf-uniprot-idmapping uniprot-idmapping --version
-  taf-uniprot-idmapping python3 --version
-
-Platform:
-  The image is pure Python and is built for linux/amd64 and linux/arm64.
-
-Boundaries:
-  This app fixes the client code and container environment, not the live UniProt
-  service or database contents. Results can change with UniProt releases, API
-  deployments, network availability, removed accessions, or mapping-rule changes.
-  Keep the output CSV and --metadata-output JSON for reproducible analyses.
-
-Upstream/service:
-  First-party TAFFISH client version: 0.1.0.
-  Live service: https://rest.uniprot.org.
-  UniProt API documentation: https://www.uniprot.org/api-documentation/idmapping.
+  taf-uniprot-idmapping --help       Show this TAFFISH help.
+  taf-uniprot-idmapping --version    Show TAFFISH wrapper version.
+  taf-uniprot-idmapping --compile    Print the generated wrapper shell.
+  taf-uniprot-idmapping -- --help    Show the packaged client help.

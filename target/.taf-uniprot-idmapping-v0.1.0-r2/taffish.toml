@@ -1,0 +1,49 @@
+[package]
+name = "uniprot-idmapping"
+kind = "tool"
+version = "0.1.0"
+release = 2
+license = "Apache-2.0"
+main = "src/main.taf"
+
+[repository]
+url = "https://github.com/taffish/uniprot-idmapping"
+
+[command]
+name = "taf-uniprot-idmapping"
+
+[runtime]
+pipe = true
+command_mode = true
+
+[meta]
+domain = "bio"
+categories = ["annotation", "id-mapping", "database-client", "protein"]
+keywords = ["uniprot", "idmapping", "annotation", "protein", "rest-api", "csv", "taffish-first-party"]
+description = "TAFFISH first-party command-line client for UniProt ID Mapping REST API jobs."
+
+[container]
+image = "ghcr.io/taffish/uniprot-idmapping:0.1.0-r2"
+dockerfile = "docker/Dockerfile"
+build_platforms = "linux/amd64,linux/arm64"
+
+[upstream]
+name = "TAFFISH UniProt ID Mapping client"
+type = "first-party"
+repo = "taffish/uniprot-idmapping"
+homepage = "https://github.com/taffish/uniprot-idmapping"
+service = "https://rest.uniprot.org"
+api_documentation = "https://www.uniprot.org/api-documentation/idmapping"
+version = "0.1.0"
+license = "Apache-2.0"
+authors = "Original TAFFISH client by ShishiYuan; maintained by TAFFISH"
+citation = "The UniProt Consortium 2025; UniProt website API 2025"
+doi = "10.1093/nar/gkaf394"
+pmid = "40331428"
+watch = "manual"
+
+[smoke]
+backend = "docker"
+timeout = 90
+exist = ["uniprot-idmapping", "uniprot-idmapping-smoke", "python3"]
+test = ["uniprot-idmapping-smoke source", "uniprot-idmapping-smoke interface", "uniprot-idmapping-smoke query", "uniprot-idmapping-smoke mapping"]
