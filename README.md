@@ -8,6 +8,10 @@ UniProt ID Mapping converts identifiers between supported databases and saves th
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+**UniProt ID Mapping client 0.1.0** runs as `uniprot-idmapping` on **Python 3.12.14**. The client submits identifiers to an online service. Records and mappings come from that service and can change independently of this release.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
