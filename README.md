@@ -8,7 +8,7 @@ UniProt ID Mapping converts identifiers between supported databases and saves th
 
 **TAFFISH Tool** · `uniprot-idmapping` · `0.1.0-r2`
 
-📖 **Documentation** — Find installation instructions and package help on [TAFFISH Hub](https://taffish.github.io/en/apps/uniprot-idmapping/0.1.0-r2/).\
+📖 **Usage guide** — See how to install and use this version on [TAFFISH Hub](https://taffish.github.io/en/apps/uniprot-idmapping/0.1.0-r2/).\
 📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/uniprot-idmapping) and [GHCR](https://github.com/taffish/uniprot-idmapping/pkgs/container/uniprot-idmapping).
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
